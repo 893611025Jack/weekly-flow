@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每周工作流 · 马玉龙心理咨询工作室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --ink: #2a2318;
+  --ink-2: #6b5e4e;
+  --ink-3: #a09080;
+  --stone: #e8e2d8;
+  --stone-2: #f0ede8;
+  --sage: #2E8B7A;
+  --sage-bg: #e8f5f2;
+  --sage-mid: #b8ddd0;
+  --amber: #c8832a;
+  --amber-bg: #fdf3e0;
+  --amber-mid: #e8c97a;
+  --rose: #b85c5c;
+  --rose-bg: #fef0f0;
+  --rose-mid: #f5a0a0;
+  --purple: #6b5fa0;
+  --purple-bg: #eeedf8;
+  --purple-mid: #c4bfea;
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Noto Sans SC', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* TOP NAV */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--stone);
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  gap: 8px;
+}
+.topbar-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  flex: 1;
+}
+.topbar-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--stone);
+  padding: 0 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.tab.active {
+  color: var(--sage);
+  border-bottom-color: var(--sage);
+  font-weight: 500;
+}
+
+/* PAGE */
+.page { display: none; padding: 16px; max-width: 600px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* WEEK NAV */
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.week-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--stone);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.week-btn:active { background: var(--stone-2); }
+.week-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: center;
+}
+.reset-btn {
+  font-size: 12px;
+  color: var(--ink-3);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--stone);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.stat-val { font-size: 24px; font-weight: 500; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 11px; color: var(--ink-3); line-height: 1.4; }
+.stat-val.green { color: var(--sage); }
+
+/* DAY CARD */
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--stone);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.day-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--stone-2);
+}
+.day-badge {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge-consult { background: var(--sage-bg); color: var(--sage); }
+.badge-content { background: var(--purple-bg); color: var(--purple); }
+.badge-rest { background: var(--stone-2); color: var(--ink-3); }
+
+.day-name { font-size: 14px; font-weight: 500; }
+.day-role { font-size: 11px; color: var(--ink-3); margin-left: auto; }
+
+.progress-bar {
+  height: 2px;
+  background: var(--stone);
+}
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  transition: width 0.3s;
+}
+
+.task-list { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.check {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--stone);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+.check.done {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+.check.done::after {
+  content: '';
+  width: 9px; height: 9px;
+  background: white;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.task-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.55;
+  flex: 1;
+  transition: color 0.15s;
+}
+.task-text.done {
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.task-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.t-content { background: var(--purple-bg); color: var(--purple); }
+.t-ops { background: var(--amber-bg); color: var(--amber); }
+.t-consult { background: var(--sage-bg); color: var(--sage); }
+.t-review { background: var(--stone-2); color: var(--ink-3); }
+
+/* FORMULA PAGE */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--stone);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.section-title::before {
+  content: '';
+  width: 3px; height: 14px;
+  background: var(--sage);
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.formula-step {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+.step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--sage-bg);
+  border: 1px solid var(--sage-mid);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-body { font-size: 13px; line-height: 1.6; color: var(--ink); padding-top: 2px; }
+.step-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+.rule-item {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--stone-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rule-item:last-child { border-bottom: none; }
+.rule-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--sage);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.rule-dot.red { background: var(--rose); }
+
+/* GOAL PAGE */
+.goal-header {
+  background: var(--sage-bg);
+  border: 1px solid var(--sage-mid);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.goal-header h2 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e6355;
+  margin-bottom: 4px;
+}
+.goal-header p { font-size: 12px; color: #2E8B7A; line-height: 1.6; }
+
+.month-progress {
+  background: var(--surface);
+  border: 1px solid var(--stone);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.mp-label { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.mp-bar { height: 6px; background: var(--stone); border-radius: 3px; margin-bottom: 12px; }
+.mp-fill { height: 100%; background: var(--sage); border-radius: 3px; transition: width 0.4s; }
+
+.note-input {
+  width: 100%;
+  background: var(--stone-2);
+  border: 1px solid var(--stone);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: 'Noto Sans SC', sans-serif;
+  color: var(--ink);
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+}
+.note-input:focus { border-color: var(--sage-mid); background: var(--surface); }
+.save-btn {
+  margin-top: 8px;
+  background: var(--sage);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  display: block;
+  margin-left: auto;
+}
+.save-btn:active { opacity: 0.85; }
+.saved-note {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--stone-2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* REMINDER helper */
+.reminder-card {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-mid);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.reminder-card h3 { font-size: 13px; font-weight: 500; color: #8a5a1a; margin-bottom: 8px; }
+.reminder-card p { font-size: 12px; color: #8a5a1a; line-height: 1.7; }
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">每周工作流</div>
+  <div class="topbar-sub">马玉龙心理咨询工作室</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPage('weekly', this)">每周计划</button>
+  <button class="tab" onclick="showPage('formula', this)">内容公式</button>
+  <button class="tab" onclick="showPage('rules', this)">运营守则</button>
+  <button class="tab" onclick="showPage('goals', this)">目标追踪</button>
+</div>
+
+<!-- 每周计划 -->
+<div class="page active" id="page-weekly">
+  <div class="week-nav">
+    <button class="week-btn" onclick="changeWeek(-1)">‹</button>
+    <div class="week-label" id="week-label"></div>
+    <button class="week-btn" onclick="changeWeek(1)">›</button>
+    <button class="reset-btn" onclick="resetWeek()">重置</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val green" id="stat-done">0</div>
+      <div class="stat-label">已完成<br>/ <span id="stat-total">0</span> 项</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-content">0</div>
+      <div class="stat-label">内容发布<br>/ 2 篇</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="stat-streak">0</div>
+      <div class="stat-label">连续坚持<br>（周）</div>
+    </div>
+  </div>
+
+  <div id="days-container"></div>
+</div>
+
+<!-- 内容公式 -->
+<div class="page" id="page-formula">
+  <div class="section-card">
+    <div class="section-title">小红书临床故事四步公式</div>
+    <div class="formula-step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <strong>开场</strong>：直接引用来访者的一句话
+        <div class="step-sub">让读者第一秒就对号入座，不要用"有个来访者……"开头</div>
+      </div>
+    </div>
+    <div class="formula-step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <strong>视角翻转</strong>：咨询师看到了别的东西
+        <div class="step-sub">不讲道理，只是"我注意到一件事……"</div>
+      </div>
+    </div>
+    <div class="formula-step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <strong>小发现</strong>：给读者一个新的看自己的角度
+        <div class="step-sub">一句话就够，不需要展开论证</div>
+      </div>
+    </div>
+    <div class="formula-step" style="margin-bottom:0">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <strong>开放结尾</strong>：一个问题，邀请共鸣
+        <div class="step-sub">"你有没有也……"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">一篇文章的时间预算</div>
+    <div class="rule-item"><div class="rule-dot"></div>回想咨询瞬间，记关键词：5分钟</div>
+    <div class="rule-item"><div class="rule-dot"></div>按公式写初稿：20分钟</div>
+    <div class="rule-item"><div class="rule-dot"></div>配图/排版/发布：10分钟</div>
+    <div class="rule-item"><div class="rule-dot"></div>总计约35分钟，不超过1小时</div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">写作风格参考（李松蔚）</div>
+    <div class="rule-item"><div class="rule-dot"></div>反直觉的切入点——不说"你应该"，说"我发现"</div>
+    <div class="rule-item"><div class="rule-dot"></div>短句，留白，不把话说满</div>
+    <div class="rule-item"><div class="rule-dot"></div>结尾开放，不给答案，给一个问题</div>
+  </div>
+</div>
+
+<!-- 运营守则 -->
+<div class="page" id="page-rules">
+  <div class="section-card">
+    <div class="section-title">3个月目标（不要改）</div>
+    <div class="rule-item"><div class="rule-dot"></div>发满24篇小红书（每周2篇）</div>
+    <div class="rule-item"><div class="rule-dot"></div>前30篇只练手，不评价单篇数据</div>
+    <div class="rule-item"><div class="rule-dot"></div>收到第1个陌生人私信</div>
+    <div class="rule-item"><div class="rule-dot"></div>私域积累前50个有效微信好友</div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">禁止事项</div>
+    <div class="rule-item"><div class="rule-dot red"></div>不追求完美再发，写完就发</div>
+    <div class="rule-item"><div class="rule-dot red"></div>不讲大道理，只讲一个具体瞬间</div>
+    <div class="rule-item"><div class="rule-dot red"></div>不看单篇数据，看3个月累计</div>
+    <div class="rule-item"><div class="rule-dot red"></div>不同时做超过2个平台</div>
+    <div class="rule-item"><div class="rule-dot red"></div>不跳过"记录咨询瞬间"这一步</div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">每月复盘三个问题</div>
+    <div class="rule-item"><div class="rule-dot"></div>这个月发了几篇？哪篇互动最多？</div>
+    <div class="rule-item"><div class="rule-dot"></div>有没有陌生人私信？说了什么？</div>
+    <div class="rule-item"><div class="rule-dot"></div>下个月只改一件事，是什么？</div>
+  </div>
+
+  <div class="reminder-card">
+    <h3>手机提醒建议</h3>
+    <p>在手机"提醒事项"里设置每周重复：<br>
+    · 周一/二 21:00 — 记录今天咨询的一个瞬间<br>
+    · 周三 09:00 — 写并发布第1篇小红书<br>
+    · 周五 09:00 — 写并发布第2篇小红书</p>
+  </div>
+</div>
+
+<!-- 目标追踪 -->
+<div class="page" id="page-goals">
+  <div class="goal-header">
+    <h2>小而美 · 专注 · 足够好</h2>
+    <p>每周5个咨询 × 1,000元 × 40周 = 年收入20万+<br>不追求规模，追求每次交付的品质</p>
+  </div>
+
+  <div class="month-progress">
+    <div class="mp-label">
+      <span>本月内容进度</span>
+      <span id="mp-text">0 / 8 篇</span>
+    </div>
+    <div class="mp-bar"><div class="mp-fill" id="mp-fill" style="width:0%"></div></div>
+
+    <div class="mp-label">
+      <span>3个月累计</span>
+      <span id="total-text">0 / 24 篇</span>
+    </div>
+    <div class="mp-bar"><div class="mp-fill" id="total-fill" style="width:0%"></div></div>
+
+    <div class="mp-label" style="margin-top:8px">
+      <span>本月文章数（手动输入）</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+      <input type="number" id="month-input" min="0" max="8" style="width:60px;padding:6px 10px;border:1px solid var(--stone);border-radius:8px;font-size:14px;font-family:inherit;background:var(--stone-2);color:var(--ink);outline:none;" placeholder="0">
+      <span style="font-size:13px;color:var(--ink-3)">篇（本月目标8篇）</span>
+      <button class="save-btn" style="margin:0" onclick="saveMonthCount()">保存</button>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">本周笔记 / 灵感记录</div>
+    <textarea class="note-input" id="week-note" rows="4" placeholder="写下这周的感受、咨询瞬间、想法……"></textarea>
+    <button class="save-btn" onclick="saveNote()">保存笔记</button>
+    <div id="saved-notes"></div>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  { name:'周一', role:'学校咨询日', badge:'咨询', bc:'badge-consult',
+    tasks:[
+      { t:'咨询结束后，记录1个印象深刻的瞬间（3句话就够）', tag:'consult' },
+      { t:'不做内容创作，只记录，保护精力', tag:'review' },
+    ]},
+  { name:'周二', role:'学校咨询日', badge:'咨询', bc:'badge-consult',
+    tasks:[
+      { t:'再记录1个咨询瞬间，凑够本周写作素材', tag:'consult' },
+      { t:'查看小红书私信，回复评论（10分钟）', tag:'ops' },
+    ]},
+  { name:'周三', role:'内容创作日', badge:'重点', bc:'badge-content',
+    tasks:[
+      { t:'用周一/周二的素材，写第1篇小红书并发布', tag:'content' },
+      { t:'公众号同步发布（复制小红书内容即可）', tag:'content' },
+      { t:'回复评论，观察读者反应', tag:'ops' },
+    ]},
+  { name:'周四', role:'深度工作日', badge:'自由', bc:'badge-rest',
+    tasks:[
+      { t:'构思第2篇方向，打草稿或记关键词', tag:'content' },
+      { t:'学习/阅读/督导准备（1小时）', tag:'review' },
+    ]},
+  { name:'周五', role:'内容+运营日', badge:'重点', bc:'badge-content',
+    tasks:[
+      { t:'写第2篇小红书并发布', tag:'content' },
+      { t:'整理本周私信，有意向者发预约信息', tag:'ops' },
+      { t:'本周小结：完成几篇？写3句话感受', tag:'review' },
+    ]},
+  { name:'周六', role:'弹性工作日', badge:'弹性', bc:'badge-rest',
+    tasks:[
+      { t:'如有灵感，写存稿（超出目标的加分项）', tag:'content' },
+      { t:'产品迭代或业务规划（月度任务）', tag:'ops' },
+    ]},
+  { name:'周日', role:'休息/规划日', badge:'休息', bc:'badge-rest',
+    tasks:[
+      { t:'计划下周内容方向（1-2个关键词）', tag:'review' },
+      { t:'充分休息，保护咨询状态', tag:'review' },
+    ]},
+];
+
+const TAG = { content:'t-content', ops:'t-ops', consult:'t-consult', review:'t-review' };
+const TAGL = { content:'内容', ops:'运营', consult:'咨询', review:'复盘' };
+
+let weekOffset = 0;
+
+function getWeekKey(off) {
+  const now = new Date();
+  const d = now.getDay() || 7;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - d + 1 + off * 7);
+  return 'wf_' + mon.toISOString().slice(0,10);
+}
+
+function loadChecked(key) {
+  try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch(e) { return {}; }
+}
+function saveChecked(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch(e) {}
+}
+
+function getWeekStr(off) {
+  const now = new Date();
+  const d = now.getDay() || 7;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - d + 1 + off * 7);
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const f = x => (x.getMonth()+1) + '/' + x.getDate();
+  if (off === 0) return '本周（' + f(mon) + '–' + f(sun) + '）';
+  if (off === -1) return '上周（' + f(mon) + '–' + f(sun) + '）';
+  return f(mon) + '–' + f(sun);
+}
+
+function renderWeek() {
+  const key = getWeekKey(weekOffset);
+  const checked = loadChecked(key);
+  document.getElementById('week-label').textContent = getWeekStr(weekOffset);
+  const con = document.getElementById('days-container');
+  con.innerHTML = '';
+  let done = 0, total = 0, contentDone = 0;
+
+  DAYS.forEach((day, di) => {
+    let dd = 0;
+    day.tasks.forEach((t, ti) => {
+      if (checked[di+'_'+ti]) { dd++; done++; if(t.tag==='content') contentDone++; }
+      total++;
+    });
+    const pct = day.tasks.length ? Math.round(dd/day.tasks.length*100) : 0;
+
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.innerHTML = `
+      <div class="day-head">
+        <span class="day-badge ${day.bc}">${day.badge}</span>
+        <span class="day-name">${day.name}</span>
+        <span class="day-role">${day.role}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="task-list" id="tl-${di}"></div>
+    `;
+    con.appendChild(card);
+
+    const tl = document.getElementById('tl-'+di);
+    day.tasks.forEach((t, ti) => {
+      const k = di+'_'+ti;
+      const isDone = !!checked[k];
+      const item = document.createElement('div');
+      item.className = 'task-item';
+      item.innerHTML = `
+        <div class="check ${isDone?'done':''}"></div>
+        <div class="task-text ${isDone?'done':''}">${t.t}<span class="task-tag ${TAG[t.tag]}">${TAGL[t.tag]}</span></div>
+      `;
+      item.onclick = () => {
+        const c = loadChecked(key);
+        c[k] = !c[k];
+        saveChecked(key, c);
+        renderWeek();
+        updateGoalsProgress();
+      };
+      tl.appendChild(item);
+    });
+  });
+
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-content').textContent = Math.min(contentDone, 2);
+
+  let streak = 0;
+  try { streak = parseInt(localStorage.getItem('wf_streak') || '0'); } catch(e) {}
+  if (weekOffset === 0 && done === total && total > 0) {
+    const lastKey = localStorage.getItem('wf_last_complete');
+    if (lastKey !== key) {
+      streak++;
+      localStorage.setItem('wf_streak', streak);
+      localStorage.setItem('wf_last_complete', key);
+    }
+  }
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+function changeWeek(d) { weekOffset += d; renderWeek(); }
+function resetWeek() {
+  if (!confirm('重置本周所有任务？')) return;
+  localStorage.removeItem(getWeekKey(weekOffset));
+  renderWeek();
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'goals') updateGoalsProgress();
+}
+
+function updateGoalsProgress() {
+  let monthCount = 0;
+  try { monthCount = parseInt(localStorage.getItem('wf_month_count') || '0'); } catch(e) {}
+  let totalCount = 0;
+  try { totalCount = parseInt(localStorage.getItem('wf_total_count') || '0'); } catch(e) {}
+
+  document.getElementById('mp-text').textContent = monthCount + ' / 8 篇';
+  document.getElementById('mp-fill').style.width = Math.min(monthCount/8*100, 100) + '%';
+  document.getElementById('total-text').textContent = totalCount + ' / 24 篇';
+  document.getElementById('total-fill').style.width = Math.min(totalCount/24*100, 100) + '%';
+  document.getElementById('month-input').value = monthCount || '';
+
+  const notes = JSON.parse(localStorage.getItem('wf_notes') || '[]');
+  const container = document.getElementById('saved-notes');
+  container.innerHTML = '';
+  notes.slice().reverse().forEach(n => {
+    const div = document.createElement('div');
+    div.className = 'saved-note';
+    div.textContent = '【' + n.date + '】' + n.text;
+    container.appendChild(div);
+  });
+}
+
+function saveMonthCount() {
+  const v = parseInt(document.getElementById('month-input').value || '0');
+  localStorage.setItem('wf_month_count', v);
+  const prev = parseInt(localStorage.getItem('wf_total_count') || '0');
+  localStorage.setItem('wf_total_count', Math.max(prev, v));
+  updateGoalsProgress();
+  alert('已保存 ✓');
+}
+
+function saveNote() {
+  const text = document.getElementById('week-note').value.trim();
+  if (!text) return;
+  const notes = JSON.parse(localStorage.getItem('wf_notes') || '[]');
+  const now = new Date();
+  notes.push({ date: (now.getMonth()+1)+'/'+now.getDate(), text });
+  localStorage.setItem('wf_notes', JSON.stringify(notes.slice(-20)));
+  document.getElementById('week-note').value = '';
+  updateGoalsProgress();
+}
+
+renderWeek();
+</script>
+</body>
+</html>
